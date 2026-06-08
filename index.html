@@ -1,0 +1,478 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2a1f3d;--paper:#f6f4fa;--accent:#6b3fa0;--muted:#7a6e8a;--border:#ddd5ea;--card:#fff;--success:#2d6a4f;--error:#c0392b}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);font-size:17px}
+h1,h2,h3{font-family:'Playfair Display',serif}
+#app{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.header h1{font-size:28px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:16px}
+.tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:11px;font-size:15px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+.search-bar input{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:6px;font-size:16px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink);margin-bottom:1rem}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer}
+.word-entry:hover{border-color:var(--accent)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+.word-title{font-family:'Playfair Display',serif;font-size:19px}
+.word-pos{font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;background:#f0eaf9;padding:3px 9px;border-radius:4px}
+.word-body{padding:0 16px 15px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:16px;line-height:1.75;margin-top:11px}
+.example{font-size:15px;color:var(--muted);font-style:italic;margin-top:7px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--accent);margin-top:9px;text-decoration:none}
+.fc-progress{font-size:15px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:230px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:28px;color:#fff;text-align:center}
+.fc-front p{font-size:14px;color:rgba(255,255,255,.5);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg)}
+.fc-back .pos{font-size:13px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:8px}
+.fc-back .def{font-size:15px;color:var(--ink);text-align:center;line-height:1.7}
+.fc-back .ex{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:10px 22px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--ink)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:8px 18px;font-size:14px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+.quiz-meta{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:1rem}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s;border-radius:2px}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem}
+.qtype{font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.qtext{font-size:16px;line-height:1.65}
+.qword{font-family:'Playfair Display',serif;font-size:21px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:1rem}
+.choice{padding:13px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);line-height:1.5}
+.choice:hover{border-color:var(--accent);background:#f0eaf9}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success);cursor:default}
+.choice.wrong{background:#fdf0ee;border-color:var(--error);color:var(--error);cursor:default}
+.choice.disabled{cursor:default;pointer-events:none}
+.feedback{font-size:15px;padding:11px 15px;border-radius:8px;margin-bottom:1rem;display:none;line-height:1.6}
+.feedback.show{display:block}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0ee;color:var(--error)}
+.next-btn{width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;display:none}
+.next-btn.show{display:block}
+.result-box{text-align:center;padding:2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.score-big{font-size:60px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+.result-box h2{font-size:26px;margin-bottom:6px}
+.result-box p{color:var(--muted);font-size:16px;margin:8px 0 1.5rem}
+.restart-btn{padding:12px 30px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+</style>
+
+<div id="app">
+  <div class="header">
+    <h1>Bilingualism Vocabulary</h1>
+    <p>21 words &amp; phrases from the reading passage</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-glossary" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" id="tab-flashcards" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" id="tab-quiz" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+var WORDS = [
+  {
+    word:"claimed",pos:"verb",
+    def:"stated that something is true, even though it has not been proved",
+    ex:"The advertisement claimed that the cream would remove wrinkles within a week.",
+    quizSentences:[
+      "The salesman _____ that the car had never been in an accident, but the report said otherwise.",
+      "She _____ she had finished the report, but nobody had actually seen it.",
+      "He _____ to be a doctor, though he had no qualifications to prove it."
+    ]
+  },
+  {
+    word:"bilingual",pos:"adj",
+    def:"able to speak two languages equally well; involving or using two languages",
+    ex:"The school publishes its newsletter in both Welsh and English for its bilingual community.",
+    quizSentences:[
+      "The receptionist was _____, able to assist guests in both German and Italian.",
+      "The country's _____ education policy means children study in two languages from an early age.",
+      "Growing up with parents from different countries, she became naturally _____."
+    ]
+  },
+  {
+    word:"proficient in",pos:"phrase",
+    def:"able to do something well, especially because of training and practice; skilled at",
+    ex:"After months of evening classes, he became proficient in using the new accounting software.",
+    quizSentences:[
+      "Applicants must be fully _____ Microsoft Excel to be considered for the role.",
+      "She became _____ sign language after volunteering at the deaf community centre for two years.",
+      "The technician was _____ repairing all major brands of domestic appliances."
+    ]
+  },
+  {
+    word:"tolerant",pos:"adj",
+    def:"willing to accept opinions, behaviour or people that are different from your own",
+    ex:"The staff were trained to be tolerant of different customer attitudes and complaints.",
+    quizSentences:[
+      "A good teacher must be _____ of different learning speeds within the same classroom.",
+      "The neighbourhood was known for being _____, with residents from many different backgrounds living peacefully.",
+      "He was not very _____ of noise and always wore earplugs on public transport."
+    ]
+  },
+  {
+    word:"diverse",pos:"adj",
+    def:"very different from each other; including many different types of people or things",
+    ex:"The museum's collection is diverse, covering everything from ancient pottery to modern photography.",
+    quizSentences:[
+      "The festival attracted a _____ crowd, with visitors from over thirty different countries.",
+      "The company aims to build a more _____ workforce by reviewing its hiring practices.",
+      "Her reading list was very _____, ranging from crime fiction to ancient philosophy."
+    ]
+  },
+  {
+    word:"capacities",pos:"noun",
+    def:"the abilities to do particular things; mental or physical powers",
+    ex:"The training course was designed to expand the decision-making capacities of middle managers.",
+    quizSentences:[
+      "Regular physical exercise helps maintain the body's _____ as people get older.",
+      "The programme aims to build the _____ of local volunteers to run community projects independently.",
+      "Stress and poor sleep can significantly reduce a person's mental _____."
+    ]
+  },
+  {
+    word:"agility",pos:"noun",
+    def:"the ability to think quickly and clearly; the ability to move quickly and easily",
+    ex:"Rock climbing requires both physical strength and agility to navigate difficult routes.",
+    quizSentences:[
+      "The dancer moved across the stage with impressive speed and _____.",
+      "Business _____ is essential in today's fast-changing market conditions.",
+      "Regular crossword puzzles are said to improve mental _____ in older adults."
+    ]
+  },
+  {
+    word:"delay",pos:"verb",
+    def:"to make something happen later than planned or expected; to slow something down",
+    ex:"Road works forced the council to delay the opening of the new leisure centre.",
+    quizSentences:[
+      "Heavy snow is expected to _____ flights at the airport throughout the morning.",
+      "The company decided to _____ the product launch until further testing was completed.",
+      "Please do not _____ in submitting your application, as the deadline is this Friday."
+    ]
+  },
+  {
+    word:"dementia",pos:"noun",
+    def:"a serious mental disorder caused by brain disease or injury that affects the ability to think, remember and behave normally",
+    ex:"The charity provides support and advice for families caring for loved ones with dementia.",
+    quizSentences:[
+      "Doctors recommend staying socially active as one way to reduce the risk of _____.",
+      "She trained as a nurse specialising in the care of elderly patients with _____.",
+      "The documentary explored how music therapy can improve wellbeing in patients with _____."
+    ]
+  },
+  {
+    word:"symptoms",pos:"noun",
+    def:"changes in the body or mind that indicate the presence of a disease or disorder",
+    ex:"If your symptoms do not improve within 48 hours, you should contact your GP.",
+    quizSentences:[
+      "Common _____ of dehydration include headaches, fatigue and dark-coloured urine.",
+      "The patient was admitted to hospital after developing _____ of a serious allergic reaction.",
+      "She ignored the early _____ of burnout until she was too exhausted to work."
+    ]
+  },
+  {
+    word:"characterised",pos:"verb",
+    def:"described or identified by particular qualities or features",
+    ex:"The Victorian era was characterised by rapid industrial growth and strict social codes.",
+    quizSentences:[
+      "His management style was _____ by a calm, methodical approach to problem-solving.",
+      "The disease is _____ by sudden fatigue and a high temperature in its early stages.",
+      "The region is _____ by its flat landscape, wide rivers and rich agricultural land."
+    ]
+  },
+  {
+    word:"cognitive",pos:"adj",
+    def:"connected with mental processes of understanding, thinking, learning and remembering",
+    ex:"The study examined the cognitive effects of sleep deprivation on university students.",
+    quizSentences:[
+      "Learning a musical instrument has been shown to improve _____ skills in young children.",
+      "The therapist used _____ behavioural techniques to help the patient manage anxiety.",
+      "Scientists are investigating the _____ changes that occur in the brain during meditation."
+    ]
+  },
+  {
+    word:"conducted",pos:"verb",
+    def:"organised and carried out a particular activity, especially research or a study",
+    ex:"The health authority conducted inspections of all restaurants in the area after a food safety complaint.",
+    quizSentences:[
+      "An independent review was _____ to assess the safety of the building after the fire.",
+      "The police _____ interviews with all witnesses before releasing a statement to the press.",
+      "Researchers _____ trials on over five hundred volunteers before applying for approval."
+    ]
+  },
+  {
+    word:"handicapped",pos:"adj",
+    def:"put at a disadvantage; restricted in ability to do something",
+    ex:"The rescue operation was seriously handicapped by poor visibility and strong winds.",
+    quizSentences:[
+      "The construction project was _____ by a shortage of materials and repeated bad weather.",
+      "Without reliable internet access, students in rural areas are _____ in their studies.",
+      "The team was _____ throughout the match after their goalkeeper was sent off in the first half."
+    ]
+  },
+  {
+    word:"monolingual",pos:"adj",
+    def:"using or knowing only one language",
+    ex:"A monolingual approach to teaching may not suit all students in international schools.",
+    quizSentences:[
+      "In some isolated communities, the population remains almost entirely _____, with little contact with outsiders.",
+      "The _____ tourist struggled to order food or ask for directions during his trip abroad.",
+      "Critics argued the _____ curriculum failed to prepare students for a globalised world."
+    ]
+  },
+  {
+    word:"verbal",pos:"adj",
+    def:"relating to words or the use of language, especially spoken language",
+    ex:"The candidate impressed the panel with her confident verbal delivery during the presentation.",
+    quizSentences:[
+      "The entrance exam included both a numerical reasoning section and a _____ reasoning section.",
+      "Good _____ communication is just as important as written skills in most professional roles.",
+      "The doctor gave _____ instructions to the patient and then followed up with a written summary."
+    ]
+  },
+  {
+    word:"discredited",pos:"verb",
+    def:"made people stop believing that something is true or good; shown to be unreliable or false",
+    ex:"The politician's reputation was discredited after emails revealed she had misled the public.",
+    quizSentences:[
+      "The theory was completely _____ when subsequent experiments produced entirely different results.",
+      "Several key witnesses were _____ during the trial after inconsistencies in their statements emerged.",
+      "The agency was _____ following an investigation that exposed widespread corruption."
+    ]
+  },
+  {
+    word:"exhibit",pos:"verb",
+    def:"to show a quality, sign or behaviour, especially clearly",
+    ex:"Dogs that are poorly socialised often exhibit signs of aggression towards strangers.",
+    quizSentences:[
+      "Plants kept in poor lighting conditions tend to _____ yellowing leaves and slow growth.",
+      "The defendant was reported to _____ no emotion throughout the duration of the trial.",
+      "Children who are overtired often _____ difficult behaviour in the late afternoon."
+    ]
+  },
+  {
+    word:"persistent",pos:"adj",
+    def:"continuing for a long time, especially despite attempts to change or stop it",
+    ex:"The team showed persistent effort throughout the season, even after several heavy defeats.",
+    quizSentences:[
+      "A _____ headache that lasts more than three days should be investigated by a doctor.",
+      "Despite _____ complaints from residents, the council refused to fix the broken street lights.",
+      "The sales team's _____ approach eventually paid off when the client agreed to sign the contract."
+    ]
+  },
+  {
+    word:"unfamiliarity",pos:"noun",
+    def:"lack of knowledge or experience of something; the state of not knowing something well",
+    ex:"Her unfamiliarity with the city meant she had to rely on her phone for directions.",
+    quizSentences:[
+      "His _____ with the new software slowed down the whole team during the first week.",
+      "The trainee's _____ with safety procedures was identified as a risk during the inspection.",
+      "Their _____ with local customs caused several unintentional offences during the visit."
+    ]
+  },
+  {
+    word:"biased",pos:"adj",
+    def:"having an unfair preference for or against a person or group; prejudiced",
+    ex:"The jury was dismissed after it emerged that one member had given biased answers during selection.",
+    quizSentences:[
+      "The review was criticised for being _____ towards products made by companies that sponsored the magazine.",
+      "A referee who supports one of the teams cannot be expected to make _____ decisions — they will inevitably be _____.",
+      "She felt the marking had been _____ against students from non-native English-speaking backgrounds."
+    ]
+  }
+];
+
+var currentTab = 'glossary';
+var filterText = '';
+var fcOrder = WORDS.map(function(_,i){return i;});
+var fcIndex = 0;
+var fcFlipped = false;
+var quizQs = [];
+var qIndex = 0;
+var qScore = 0;
+var qAnswered = false;
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  ['glossary','flashcards','quiz'].forEach(function(t) {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById(t+'-tab').style.display = t===tab ? 'block' : 'none';
+  });
+  if (tab === 'glossary') renderGlossary();
+  else if (tab === 'flashcards') { fcIndex=0; fcFlipped=false; renderFlashcard(); }
+  else startQuiz();
+}
+
+function renderGlossary() {
+  var f = filterText;
+  var list = WORDS.filter(function(w) {
+    return w.word.toLowerCase().indexOf(f) > -1 || w.def.toLowerCase().indexOf(f) > -1;
+  });
+  var html = '<div class="search-bar"><input type="text" placeholder="Search words..." value="' + f + '" oninput="filterSearch(this.value)"></div><div class="word-list">';
+  list.forEach(function(w, i) {
+    var slug = encodeURIComponent(w.word.split(' ')[0].toLowerCase());
+    html += '<div class="word-entry" onclick="toggleEntry(' + i + ')">';
+    html += '<div class="word-header"><span class="word-title">' + w.word + '</span><span class="word-pos">' + w.pos + '</span></div>';
+    html += '<div class="word-body" id="entry-' + i + '">';
+    html += '<div class="definition">' + w.def + '</div>';
+    html += '<div class="example">&ldquo;' + w.ex + '&rdquo;</div>';
+    html += '<a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/' + slug + '" target="_blank">View in Oxford Learner\'s Dictionary</a>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+  document.getElementById('glossary-tab').innerHTML = html;
+}
+
+function filterSearch(v) {
+  filterText = v.toLowerCase();
+  renderGlossary();
+  var inp = document.querySelector('#glossary-tab input');
+  if (inp) inp.focus();
+}
+
+function toggleEntry(i) {
+  var el = document.getElementById('entry-' + i);
+  if (el) el.classList.toggle('open');
+}
+
+function renderFlashcard() {
+  var w = WORDS[fcOrder[fcIndex]];
+  var html = '<div class="fc-progress">' + (fcIndex+1) + ' / ' + WORDS.length + '</div>';
+  html += '<button class="shuffle-btn" onclick="shuffleFC()">&#x1F500; Shuffle</button>';
+  html += '<div class="fc-card" onclick="flipCard()">';
+  html += '<div class="fc-inner' + (fcFlipped ? ' flipped' : '') + '" id="fcInner">';
+  html += '<div class="fc-face fc-front"><h2>' + w.word + '</h2><p>tap to reveal definition</p></div>';
+  html += '<div class="fc-face fc-back"><div class="pos">' + w.pos + '</div><div class="def">' + w.def + '</div><div class="ex">&ldquo;' + w.ex + '&rdquo;</div></div>';
+  html += '</div></div>';
+  html += '<div class="fc-nav"><button onclick="fcNav(-1)">&#8592; Prev</button><button class="primary" onclick="fcNav(1)">Next &#8594;</button></div>';
+  document.getElementById('flashcards-tab').innerHTML = html;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  var el = document.getElementById('fcInner');
+  if (el) el.classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(d) {
+  fcIndex = (fcIndex + d + WORDS.length) % WORDS.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function shuffleFC() {
+  for (var i = fcOrder.length-1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i+1));
+    var tmp = fcOrder[i]; fcOrder[i] = fcOrder[j]; fcOrder[j] = tmp;
+  }
+  fcIndex = 0; fcFlipped = false; renderFlashcard();
+}
+
+function startQuiz() {
+  quizQs = buildQuiz();
+  qIndex = 0; qScore = 0; qAnswered = false;
+  renderQuiz();
+}
+
+function buildQuiz() {
+  var pool = WORDS.slice().sort(function(){return Math.random()-0.5;}).slice(0, Math.min(15, WORDS.length));
+  var result = [];
+  for (var p = 0; p < pool.length; p++) {
+    var w = pool[p];
+    var type = Math.random() > 0.5 ? 'def' : 'fill';
+    var wrongs = [];
+    var candidates = WORDS.slice().sort(function(){return Math.random()-0.5;});
+    for (var c = 0; c < candidates.length && wrongs.length < 3; c++) {
+      if (candidates[c].word !== w.word) wrongs.push(candidates[c]);
+    }
+    if (type === 'def') {
+      var opts = [{text: w.def, correct: true}];
+      for (var wi = 0; wi < wrongs.length; wi++) opts.push({text: wrongs[wi].def, correct: false});
+      opts.sort(function(){return Math.random()-0.5;});
+      result.push({type:'def', word:w.word, opts:opts, explanation:'"' + w.word + '": ' + w.def});
+    } else {
+      var sentence = pickRandom(w.quizSentences);
+      var opts2 = [{text: w.word, correct: true}];
+      for (var wi2 = 0; wi2 < wrongs.length; wi2++) opts2.push({text: wrongs[wi2].word, correct: false});
+      opts2.sort(function(){return Math.random()-0.5;});
+      result.push({type:'fill', word:w.word, sentence:sentence, opts:opts2, explanation:'"' + w.word + '": ' + w.def});
+    }
+  }
+  return result;
+}
+
+function renderQuiz() {
+  var tab = document.getElementById('quiz-tab');
+  if (qIndex >= quizQs.length) {
+    var pct = Math.round(qScore / quizQs.length * 100);
+    var msg = pct >= 80 ? 'Excellent! You know these words well.' : pct >= 60 ? 'Good effort! Review the ones you missed.' : 'Keep studying — try the flashcards and come back!';
+    tab.innerHTML = '<div class="result-box"><div class="score-big">' + qScore + '/' + quizQs.length + '</div><h2>Quiz complete!</h2><p>' + msg + '</p><button class="restart-btn" onclick="startQuiz()">Try again</button></div>';
+    return;
+  }
+  var q = quizQs[qIndex];
+  var prog = (qIndex / quizQs.length * 100).toFixed(0);
+  var questionText = q.type === 'def'
+    ? 'What does <span class="qword">' + q.word + '</span> mean?'
+    : 'Choose the word that best completes the sentence:<br><br><em>&ldquo;' + q.sentence + '&rdquo;</em>';
+  var choicesHTML = '';
+  for (var i = 0; i < q.opts.length; i++) {
+    choicesHTML += '<button class="choice" id="choice-' + i + '" onclick="answerQuiz(' + i + ')">' + q.opts[i].text + '</button>';
+  }
+  var html = '<div class="quiz-meta"><span>Score: ' + qScore + ' / ' + quizQs.length + '</span><span>Q' + (qIndex+1) + ' of ' + quizQs.length + '</span></div>';
+  html += '<div class="progress-bar"><div class="progress-fill" style="width:' + prog + '%"></div></div>';
+  html += '<div class="quiz-q"><div class="qtype">' + (q.type==='def' ? 'Choose the correct definition' : 'Fill in the blank') + '</div><div class="qtext">' + questionText + '</div></div>';
+  html += '<div class="choices">' + choicesHTML + '</div>';
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question &#8594;</button>';
+  tab.innerHTML = html;
+}
+
+function answerQuiz(i) {
+  if (qAnswered) return;
+  qAnswered = true;
+  var q = quizQs[qIndex];
+  for (var idx = 0; idx < q.opts.length; idx++) {
+    var btn = document.getElementById('choice-' + idx);
+    if (btn) {
+      btn.classList.add('disabled');
+      if (q.opts[idx].correct) btn.classList.add('correct');
+    }
+  }
+  var fb = document.getElementById('feedback');
+  var nb = document.getElementById('nextBtn');
+  if (q.opts[i].correct) {
+    qScore++;
+    if (fb) { fb.textContent = '\u2713 Correct! ' + q.explanation; fb.className = 'feedback correct show'; }
+  } else {
+    var chosen = document.getElementById('choice-' + i);
+    if (chosen) chosen.classList.add('wrong');
+    if (fb) { fb.textContent = '\u2717 Not quite. ' + q.explanation; fb.className = 'feedback wrong show'; }
+  }
+  if (nb) nb.classList.add('show');
+}
+
+function nextQuestion() {
+  qAnswered = false;
+  qIndex++;
+  renderQuiz();
+}
+
+renderGlossary();
+</script>
